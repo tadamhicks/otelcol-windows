@@ -50,7 +50,7 @@ msiexec /i "otelcol-contrib_<version>_windows_amd64.msi" /quiet
 The MSI installs the collector as a Windows Service (`otelcol-contrib`) and places files under:
 
 ```
-C:\Program Files\OpenTelemetry Collector\
+C:\Program Files (x86)\OpenTelemetry Collector\
 ```
 
 ### 3. Deploy the Configuration
@@ -58,13 +58,13 @@ C:\Program Files\OpenTelemetry Collector\
 The default config file used by the collector service is located at:
 
 ```
-C:\Program Files\OpenTelemetry Collector\config.yaml
+C:\Program Files (x86)\OpenTelemetry Collector\config.yaml
 ```
 
 Replace it with the `config.yaml` from this repository:
 
 ```powershell
-Copy-Item .\config.yaml "C:\Program Files\OpenTelemetry Collector\config.yaml" -Force
+Copy-Item .\config.yaml "C:\Program Files (x86)\OpenTelemetry Collector\config.yaml" -Force
 ```
 
 ### 4. Set Your groundcover API Key
@@ -72,7 +72,7 @@ Copy-Item .\config.yaml "C:\Program Files\OpenTelemetry Collector\config.yaml" -
 Open the config file and replace the placeholder API key with your actual key:
 
 ```powershell
-notepad "C:\Program Files\OpenTelemetry Collector\config.yaml"
+notepad "C:\Program Files (x86)\OpenTelemetry Collector\config.yaml"
 ```
 
 Find the `otlphttp/groundcover` exporter section and update:
@@ -118,7 +118,7 @@ Get-WinEvent -LogName Application -MaxEvents 20 | Where-Object { $_.ProviderName
 The config file lives at:
 
 ```
-C:\Program Files\OpenTelemetry Collector\config.yaml
+C:\Program Files (x86)\OpenTelemetry Collector\config.yaml
 ```
 
 After any edit, restart the service to pick up changes:
