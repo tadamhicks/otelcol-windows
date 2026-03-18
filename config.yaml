@@ -1,0 +1,237 @@
+receivers:
+  hostmetrics/system:
+    collection_interval: 30s
+    scrapers:
+      memory:
+      disk:
+      filesystem:
+      network:
+      paging:
+
+  windowsperfcounters/cpu:
+    collection_interval: 30s
+    metrics:
+      windows.cpu.utilization:
+        description: "CPU utilization percentage"
+        unit: "%"
+        gauge: {}
+    perfcounters:
+      - object: "Processor"
+        instances: ["_Total"]
+        counters:
+          - name: "% Processor Time"
+            metric: windows.cpu.utilization
+            attributes:
+              state: active
+          - name: "% Idle Time"
+            metric: windows.cpu.utilization
+            attributes:
+              state: idle
+
+  windowsperfcounters/memory:
+    collection_interval: 30s
+    metrics:
+      windows.memory.available_mbytes:
+        description: "Available physical memory in MBytes"
+        unit: "MBy"
+        gauge: {}
+      windows.memory.committed_bytes:
+        description: "Committed virtual memory in bytes"
+        unit: "By"
+        gauge: {}
+      windows.memory.pages_per_sec:
+        description: "Pages read/written to disk per second"
+        unit: "{pages}/s"
+        gauge: {}
+      windows.memory.page_faults_per_sec:
+        description: "Page faults per second"
+        unit: "{faults}/s"
+        gauge: {}
+    perfcounters:
+      - object: "Memory"
+        counters:
+          - name: "Available MBytes"
+            metric: windows.memory.available_mbytes
+          - name: "Committed Bytes"
+            metric: windows.memory.committed_bytes
+          - name: "Pages/sec"
+            metric: windows.memory.pages_per_sec
+          - name: "Page Faults/sec"
+            metric: windows.memory.page_faults_per_sec
+
+  windowsperfcounters/disk:
+    collection_interval: 30s
+    metrics:
+      windows.logical_disk.queue_length:
+        description: "Current disk queue length"
+        unit: "{requests}"
+        gauge: {}
+      windows.logical_disk.percent_free:
+        description: "Percentage of free disk space"
+        unit: "%"
+        gauge: {}
+    perfcounters:
+      - object: "LogicalDisk"
+        instances: ["_Total", "C:", "D:"]
+        counters:
+          - name: "Current Disk Queue Length"
+            metric: windows.logical_disk.queue_length
+          - name: "% Free Space"
+            metric: windows.logical_disk.percent_free
+
+  windowseventlog/system:
+    channel: system
+  windowseventlog/application:
+    channel: application
+
+  prometheus/self:
+    config:
+      scrape_configs:
+        - job_name: "otelcol-self"
+          scrape_interval: 60s
+          static_configs:
+            - targets: ["127.0.0.1:8889"]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+  resource/common:
+    attributes:
+      - key: service.name
+        value: "windows-host"
+        action: upsert
+      - key: env_name
+        value: "win"
+        action: upsert
+      - key: host.name
+        value: ${env:COMPUTERNAME}
+        action: upsert
+
+  resource/self:
+    attributes:
+      - key: service.name
+        value: "otelcol-self-monitoring"
+        action: upsert
+      - key: env_name
+        value: "win"
+        action: upsert
+      - key: host.name
+        value: ${env:COMPUTERNAME}
+        action: upsert
+
+  filter/drop_self_logs:
+    error_mode: ignore
+    logs:
+      log_record:
+        - 'IsMatch(attributes["provider.name"], "otelcol.*")'
+
+  transform/windows_logs:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - set(attributes["event_id"], attributes["event_id.id"])
+            where attributes["event_id.id"] != nil
+          - set(attributes["source_provider"], attributes["provider.name"])
+            where attributes["provider.name"] != nil
+          - set(severity_number, 9)
+            where attributes["level"] == "Information"
+          - set(severity_number, 13)
+            where attributes["level"] == "Warning"
+          - set(severity_number, 17)
+            where attributes["level"] == "Error"
+          - set(severity_number, 21)
+            where attributes["level"] == "Critical"
+          - delete_key(attributes, "event_id.qualifiers")
+          - delete_key(attributes, "execution.thread_id")
+          - delete_key(attributes, "version")
+          - delete_key(attributes, "opcode")
+          - delete_key(attributes, "system_time")
+          - delete_key(attributes, "keywords")
+
+  batch:
+    timeout: 10s
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+
+exporters:
+  otlphttp/groundcover:
+    endpoint: https://example.platform-dev.grcv.io
+    headers: 
+      apikey: "<READACTED>"
+    compression: gzip
+    timeout: 30s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 300s
+    sending_queue:
+      enabled: true
+      num_consumers: 4
+      queue_size: 1000
+
+  debug:
+    verbosity: basic
+
+extensions:
+
+  health_check:
+    endpoint: "127.0.0.1:13133"
+
+service:
+
+  extensions: [health_check]
+
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: "127.0.0.1"
+                port: 8889
+
+  pipelines:
+    metrics/host:
+      receivers:
+        - hostmetrics/system
+        - windowsperfcounters/cpu
+        - windowsperfcounters/memory
+        - windowsperfcounters/disk
+      processors:
+        - memory_limiter
+        - resource/common
+        - batch
+      exporters:
+        - otlphttp/groundcover
+        - debug
+
+    metrics/self:
+      receivers:
+        - prometheus/self
+      processors:
+        - memory_limiter
+        - resource/self
+        - batch
+      exporters:
+        - otlphttp/groundcover
+
+    logs:
+      receivers:
+        - windowseventlog/system
+        - windowseventlog/application
+      processors:
+        - memory_limiter
+        - filter/drop_self_logs
+        - transform/windows_logs
+        - resource/common
+        - batch
+      exporters:
+        - otlphttp/groundcover
+        - debug
