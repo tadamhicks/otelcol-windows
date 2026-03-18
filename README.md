@@ -21,7 +21,7 @@ This repository contains a ready-to-use OpenTelemetry (OTel) Collector configura
 
 - **Windows Server 2016+** or **Windows 10+**
 - **Administrator access** (required for the MSI installer and to read Event Logs)
-- A **groundcover API key** and ingest endpoint
+- A **groundcover Ingestion Key** (create one in the groundcover UI) and your ingest endpoint URL
 
 ## Getting Started
 
@@ -67,22 +67,24 @@ Replace it with the `config.yaml` from this repository:
 Copy-Item .\config.yaml "C:\Program Files (x86)\OpenTelemetry Collector\config.yaml" -Force
 ```
 
-### 4. Set Your groundcover API Key
+### 4. Set Your groundcover Ingestion Key
 
-Open the config file and replace the placeholder API key with your actual key:
+You need an **Ingestion Key** from groundcover — this is different from a regular API key. Generate one from the groundcover UI under your organization's ingestion settings.
+
+Open the config file:
 
 ```powershell
 notepad "C:\Program Files (x86)\OpenTelemetry Collector\config.yaml"
 ```
 
-Find the `otlphttp/groundcover` exporter section and update:
+Find the `otlphttp/groundcover` exporter section and set your Ingestion Key and endpoint:
 
 ```yaml
 exporters:
   otlphttp/groundcover:
     endpoint: https://example.platform-dev.grcv.io   # your groundcover ingest URL
     headers:
-      apikey: "<YOUR_API_KEY>"                        # replace with your real key
+      apikey: "<YOUR_INGESTION_KEY>"                  # groundcover Ingestion Key (not a regular API key)
 ```
 
 ### 5. Restart the Collector Service
@@ -159,7 +161,7 @@ Restart-Service otelcol-contrib
 | Symptom | What to check |
 |---|---|
 | Service won't start | Run `otelcol-contrib.exe --config config.yaml` manually from the install directory to see startup errors |
-| No data in groundcover | Confirm the API key and endpoint are correct; check that outbound HTTPS (443) is not blocked |
+| No data in groundcover | Confirm the Ingestion Key and endpoint are correct; check that outbound HTTPS (443) is not blocked |
 | High memory usage | Lower `limit_mib` or reduce `send_batch_max_size` |
 | Missing perf counters | Run `typeperf -qx` in cmd to list available counters on the host; counter names are locale-dependent |
 | Event Log permission denied | Ensure the service runs as `Local System` or an account with Event Log Reader rights |
