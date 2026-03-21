@@ -1,6 +1,6 @@
 # OpenTelemetry Collector for Windows — groundcover Integration
 
-This repository contains a ready-to-use OpenTelemetry (OTel) Collector configuration for Windows hosts. It collects system metrics, Windows performance counters, and Windows Event Logs, then exports everything to [groundcover](https://groundcover.com) via OTLP/HTTP.
+This repository contains a ready-to-use OpenTelemetry (OTel) Collector configuration and a pre-built groundcover dashboard for Windows hosts. It collects system metrics, Windows performance counters, and Windows Event Logs, then exports everything to [groundcover](https://groundcover.com) via OTLP/HTTP.
 
 ## What This Config Collects
 
@@ -112,6 +112,28 @@ Review the collector logs:
 ```powershell
 Get-WinEvent -LogName Application -MaxEvents 20 | Where-Object { $_.ProviderName -like "*otelcol*" }
 ```
+
+## groundcover Dashboard
+
+This repository includes a pre-built **`dashboard.json`** that creates a "Windows Host Health" dashboard in groundcover. It visualizes all the metrics and logs collected by `config.yaml` across six sections:
+
+| Section | Widgets |
+|---|---|
+| **Fleet Overview** | Active host count, avg CPU %, avg available memory, min disk free %, disk queue alerts, error/warning log count |
+| **Fleet Trends** | Time-series charts for CPU utilization, available memory, page faults/sec, and disk queue length across all hosts |
+| **Per-Host Drilldown** | Stat panels and time-series for CPU, memory breakdown (used vs free), disk I/O bytes/sec, network I/O, and paging operations — filtered by `$host` |
+| **Filesystem & Network State** | Filesystem usage bar chart and TCP connection states by host |
+| **Windows Event Logs** | Log volume by level, log volume over time, errors by provider, distribution by channel, and a recent events table |
+| **OTel Collector Self-Monitoring** | Metric points sent/sec, log records sent/sec, collector memory RSS, exporter queue utilization, and uptime |
+
+The dashboard includes three template variables (`$host`, `$disk_instance`, `$channel`) that auto-populate from your data for easy filtering.
+
+### Importing the Dashboard
+
+1. Open the groundcover UI and navigate to **Dashboards**
+2. Click **New Dashboard** and select **Import from JSON**
+3. Upload or paste the contents of `dashboard.json` from this repository
+4. The dashboard will immediately begin rendering data from any Windows hosts reporting with `env_name: "win"`
 
 ## Configuration Reference
 

@@ -1,0 +1,1099 @@
+{
+    "name": "Windows Host Health",
+    "description": "Fleet-wide and per-host health dashboard for Windows instances reporting via OTel Collector (env: win). Covers CPU, memory, disk, network, Windows Event Logs, and collector self-monitoring.",
+    "preset": {
+      "widgets": [
+        {
+          "id": "A",
+          "type": "section",
+          "name": "Fleet Overview",
+          "color": "sky",
+          "description": "High-level health signals across all Windows hosts in env: win"
+        },
+        {
+          "id": "B",
+          "type": "widget",
+          "name": "Active Hosts",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "count(count(windows_cpu_utilization_percent{env_name=\"win\",state=\"active\"}) by (host))",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "Number"
+          }
+        },
+        {
+          "id": "C",
+          "type": "widget",
+          "name": "Fleet Avg CPU %",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "avg(windows_cpu_utilization_percent{env_name=\"win\",state=\"active\"})",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "%"
+          }
+        },
+        {
+          "id": "D",
+          "type": "widget",
+          "name": "Fleet Avg Available Memory",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "avg(windows_memory_available_mbytes_megabytes{env_name=\"win\"})",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "MB"
+          }
+        },
+        {
+          "id": "E",
+          "type": "widget",
+          "name": "Fleet Min Disk Free %",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "min(windows_logical_disk_percent_free{env_name=\"win\",instance=\"C:\"})",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "%"
+          }
+        },
+        {
+          "id": "F",
+          "type": "widget",
+          "name": "Hosts w/ Disk Queue > 0",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "count(windows_logical_disk_queue_length{env_name=\"win\"} > 0) or vector(0)",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "editor"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "Number"
+          }
+        },
+        {
+          "id": "G",
+          "type": "widget",
+          "name": "Error + Warning Logs",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "env_name:\"win\" (level:\"error\" OR level:\"warning\") | stats count() count_all_result",
+              "dataType": "logs",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "Number"
+          }
+        },
+        {
+          "id": "H",
+          "type": "section",
+          "name": "Fleet Trends",
+          "color": "indigo",
+          "description": "Time-series views of CPU, memory, disk queue, and page faults across all hosts"
+        },
+        {
+          "id": "I",
+          "type": "widget",
+          "name": "CPU Active Utilization — All Hosts",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_cpu_utilization_percent{env_name=\"win\",state=\"active\"}",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "DEFAULT",
+            "selectedUnit": "%",
+            "yAxis": {
+              "zero": true,
+              "min": 0,
+              "max": 100
+            }
+          }
+        },
+        {
+          "id": "J",
+          "type": "widget",
+          "name": "Available Memory (MB) — All Hosts",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_memory_available_mbytes_megabytes{env_name=\"win\"}",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "BLUE",
+            "selectedUnit": "MB",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "K",
+          "type": "widget",
+          "name": "Page Faults/sec — All Hosts",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_memory_page_faults_per_sec_per_second{env_name=\"win\"}",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "ORANGE",
+            "selectedUnit": "Number",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "L",
+          "type": "widget",
+          "name": "Disk Queue Length — All Hosts",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_logical_disk_queue_length{env_name=\"win\",instance!=\"\"}",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "RED",
+            "selectedUnit": "Number",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "M",
+          "type": "section",
+          "name": "Per-Host Drilldown",
+          "color": "teal",
+          "description": "Deep-dive into individual host metrics filtered by $host"
+        },
+        {
+          "id": "N",
+          "type": "widget",
+          "name": "CPU Active % — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_cpu_utilization_percent{env_name=\"win\",state=\"active\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "%"
+          }
+        },
+        {
+          "id": "O",
+          "type": "widget",
+          "name": "Available Memory — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_memory_available_mbytes_megabytes{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "MB"
+          }
+        },
+        {
+          "id": "P",
+          "type": "widget",
+          "name": "Disk Free % — $host / $disk_instance",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_logical_disk_percent_free{env_name=\"win\",host=\"$host\",instance=\"$disk_instance\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "%"
+          }
+        },
+        {
+          "id": "Q",
+          "type": "widget",
+          "name": "Committed Memory — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "windows_memory_committed_bytes{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "Bytes"
+          }
+        },
+        {
+          "id": "R",
+          "type": "widget",
+          "name": "Memory Breakdown (Used vs Free) — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "system_memory_usage_bytes{env_name=\"win\",host=\"$host\",state=\"used\"}",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "used"
+            },
+            {
+              "id": "B",
+              "expr": "system_memory_usage_bytes{env_name=\"win\",host=\"$host\",state=\"free\"}",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "free"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "stackedArea",
+            "selectedChartColor": "DEFAULT",
+            "selectedUnit": "Bytes",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "S",
+          "type": "widget",
+          "name": "Disk I/O Bytes/sec — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "rate(system_disk_io_bytes_total{env_name=\"win\",host=\"$host\",device=\"C:\",direction=\"read\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "read"
+            },
+            {
+              "id": "B",
+              "expr": "rate(system_disk_io_bytes_total{env_name=\"win\",host=\"$host\",device=\"C:\",direction=\"write\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "write"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "DEFAULT",
+            "selectedUnit": "Bytes/sec",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "T",
+          "type": "widget",
+          "name": "Network I/O — $host (Ethernet)",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "rate(system_network_io_bytes_total{env_name=\"win\",host=\"$host\",device=\"Ethernet\",direction=\"receive\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "rx"
+            },
+            {
+              "id": "B",
+              "expr": "rate(system_network_io_bytes_total{env_name=\"win\",host=\"$host\",device=\"Ethernet\",direction=\"transmit\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "tx"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "PURPLE",
+            "selectedUnit": "Bytes/sec",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "U",
+          "type": "widget",
+          "name": "Paging Operations/sec — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "rate(system_paging_operations_total{env_name=\"win\",host=\"$host\",direction=\"page_in\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "page_in"
+            },
+            {
+              "id": "B",
+              "expr": "rate(system_paging_operations_total{env_name=\"win\",host=\"$host\",direction=\"page_out\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder",
+              "alias": "page_out"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "ORANGE",
+            "selectedUnit": "Operations/sec",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "V",
+          "type": "section",
+          "name": "Filesystem & Network State",
+          "color": "amber",
+          "description": "Per-device filesystem usage and TCP connection states"
+        },
+        {
+          "id": "W",
+          "type": "widget",
+          "name": "Filesystem Usage — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "system_filesystem_usage_bytes{env_name=\"win\",host=\"$host\",state=\"used\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder",
+              "alias": "Used"
+            },
+            {
+              "id": "B",
+              "expr": "system_filesystem_usage_bytes{env_name=\"win\",host=\"$host\",state=\"free\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder",
+              "alias": "Free"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "bar",
+            "step": "disabled",
+            "selectedUnit": "Bytes",
+            "selectedChartColor": "DEFAULT"
+          }
+        },
+        {
+          "id": "X",
+          "type": "widget",
+          "name": "TCP Connection States — $host",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "system_network_connections{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "bar",
+            "step": "disabled",
+            "selectedUnit": "Number",
+            "selectedChartColor": "DEFAULT"
+          }
+        },
+        {
+          "id": "Y",
+          "type": "section",
+          "name": "Windows Event Logs",
+          "color": "pink",
+          "description": "Windows Event Log data from System and Application channels"
+        },
+        {
+          "id": "Z",
+          "type": "widget",
+          "name": "Log Volume by Level",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "env_name:\"win\" $host | stats by (level) count() | sort by (count desc)",
+              "dataType": "logs",
+              "editorMode": "editor"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "bar",
+            "step": "disabled",
+            "selectedUnit": "Number",
+            "selectedChartColor": "DEFAULT"
+          }
+        },
+        {
+          "id": "AA",
+          "type": "widget",
+          "name": "Log Volume Over Time",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "rate(otelcol_exporter_sent_log_records_total{env_name=\"win\",host=\"$host\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "stackedBar",
+            "selectedChartColor": "BLUE",
+            "selectedUnit": "Number",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "AB",
+          "type": "widget",
+          "name": "Error Logs by Provider",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "env_name:\"win\" $host level:\"error\" | stats by (provider.name) count() | sort by (count desc) | limit 25",
+              "dataType": "logs",
+              "editorMode": "editor"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "bar",
+            "step": "disabled",
+            "selectedUnit": "Number",
+            "selectedChartColor": "RED"
+          }
+        },
+        {
+          "id": "AC",
+          "type": "widget",
+          "name": "Log Distribution by Channel",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "env_name:\"win\" $host | stats by (channel) count() | sort by (count desc)",
+              "dataType": "logs",
+              "editorMode": "editor"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "pie",
+            "step": "disabled",
+            "selectedUnit": "Number"
+          }
+        },
+        {
+          "id": "AD",
+          "type": "widget",
+          "name": "Warning + Error Events",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "env_name:\"win\" $host (level:\"error\" OR level:\"warning\") | stats count() count_all_result",
+              "dataType": "logs",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "stackedBar",
+            "selectedChartColor": "ORANGE",
+            "selectedUnit": "Number",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "AE",
+          "type": "widget",
+          "name": "Recent Event Logs",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "env_name:\"win\" $host $channel",
+              "dataType": "logs",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "data",
+            "step": "disabled"
+          }
+        },
+        {
+          "id": "AF",
+          "type": "section",
+          "name": "OTel Collector Self-Monitoring",
+          "color": "purple",
+          "description": "Health of the OpenTelemetry Collector process itself"
+        },
+        {
+          "id": "AG",
+          "type": "widget",
+          "name": "Metric Points Sent/sec",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "rate(otelcol_exporter_sent_metric_points_total{env_name=\"win\",host=\"$host\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "DEFAULT",
+            "selectedUnit": "Number",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "AH",
+          "type": "widget",
+          "name": "Log Records Sent/sec",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "rate(otelcol_exporter_sent_log_records_total{env_name=\"win\",host=\"$host\"}[5m])",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "GREEN",
+            "selectedUnit": "Number",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "AI",
+          "type": "widget",
+          "name": "Collector Memory RSS",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "otelcol_process_memory_rss_bytes{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "time-series",
+            "selectedChartType": "line",
+            "selectedChartColor": "BLUE",
+            "selectedUnit": "Bytes",
+            "yAxis": {
+              "zero": true
+            }
+          }
+        },
+        {
+          "id": "AJ",
+          "type": "widget",
+          "name": "Exporter Queue Utilization",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "otelcol_exporter_queue_size{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder",
+              "alias": "queue_size"
+            },
+            {
+              "id": "B",
+              "expr": "otelcol_exporter_queue_capacity{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder",
+              "alias": "queue_capacity"
+            },
+            {
+              "id": "formula-A",
+              "expr": "A / B",
+              "dataType": "metrics-formula",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "Percentage"
+          }
+        },
+        {
+          "id": "AK",
+          "type": "widget",
+          "name": "Collector Uptime",
+          "queries": [
+            {
+              "id": "A",
+              "expr": "otelcol_process_uptime_seconds_total{env_name=\"win\",host=\"$host\"}",
+              "dataType": "metrics",
+              "step": "disabled",
+              "editorMode": "builder"
+            }
+          ],
+          "visualizationConfig": {
+            "type": "stat",
+            "step": "disabled",
+            "selectedUnit": "Seconds"
+          }
+        }
+      ],
+      "layout": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 11,
+          "minH": 2,
+          "children": [
+            {
+              "id": "B",
+              "x": 0,
+              "y": 2,
+              "w": 4,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "C",
+              "x": 4,
+              "y": 2,
+              "w": 4,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "D",
+              "x": 8,
+              "y": 2,
+              "w": 4,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "E",
+              "x": 12,
+              "y": 2,
+              "w": 4,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "F",
+              "x": 16,
+              "y": 2,
+              "w": 4,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "G",
+              "x": 20,
+              "y": 2,
+              "w": 4,
+              "h": 8,
+              "minH": 8
+            }
+          ]
+        },
+        {
+          "id": "H",
+          "x": 0,
+          "y": 11,
+          "w": 24,
+          "h": 19,
+          "minH": 2,
+          "children": [
+            {
+              "id": "I",
+              "x": 0,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "J",
+              "x": 12,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "K",
+              "x": 0,
+              "y": 10,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "L",
+              "x": 12,
+              "y": 10,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            }
+          ]
+        },
+        {
+          "id": "M",
+          "x": 0,
+          "y": 30,
+          "w": 24,
+          "h": 35,
+          "minH": 2,
+          "children": [
+            {
+              "id": "N",
+              "x": 0,
+              "y": 2,
+              "w": 6,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "O",
+              "x": 6,
+              "y": 2,
+              "w": 6,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "P",
+              "x": 12,
+              "y": 2,
+              "w": 6,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "Q",
+              "x": 18,
+              "y": 2,
+              "w": 6,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "R",
+              "x": 0,
+              "y": 10,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "S",
+              "x": 12,
+              "y": 10,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "T",
+              "x": 0,
+              "y": 18,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "U",
+              "x": 12,
+              "y": 18,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            }
+          ]
+        },
+        {
+          "id": "V",
+          "x": 0,
+          "y": 65,
+          "w": 24,
+          "h": 11,
+          "minH": 2,
+          "children": [
+            {
+              "id": "W",
+              "x": 0,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "X",
+              "x": 12,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            }
+          ]
+        },
+        {
+          "id": "Y",
+          "x": 0,
+          "y": 76,
+          "w": 24,
+          "h": 35,
+          "minH": 2,
+          "children": [
+            {
+              "id": "Z",
+              "x": 0,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AA",
+              "x": 12,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AB",
+              "x": 0,
+              "y": 10,
+              "w": 8,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AC",
+              "x": 8,
+              "y": 10,
+              "w": 8,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AD",
+              "x": 16,
+              "y": 10,
+              "w": 8,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AE",
+              "x": 0,
+              "y": 18,
+              "w": 24,
+              "h": 14,
+              "minH": 8
+            }
+          ]
+        },
+        {
+          "id": "AF",
+          "x": 0,
+          "y": 111,
+          "w": 24,
+          "h": 19,
+          "minH": 2,
+          "children": [
+            {
+              "id": "AG",
+              "x": 0,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AH",
+              "x": 12,
+              "y": 2,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AI",
+              "x": 0,
+              "y": 10,
+              "w": 12,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AJ",
+              "x": 12,
+              "y": 10,
+              "w": 6,
+              "h": 8,
+              "minH": 8
+            },
+            {
+              "id": "AK",
+              "x": 18,
+              "y": 10,
+              "w": 6,
+              "h": 8,
+              "minH": 8
+            }
+          ]
+        }
+      ],
+      "duration": "Last 3 hours",
+      "variables": [
+        {
+          "kind": "list",
+          "spec": {
+            "variableName": "host",
+            "datasource": {
+              "kind": "*",
+              "key": "host"
+            },
+            "values": {
+              "default": [
+                "*"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "list",
+          "spec": {
+            "variableName": "disk_instance",
+            "datasource": {
+              "kind": "metrics",
+              "metric": "windows_logical_disk_percent_free",
+              "key": "instance"
+            },
+            "values": {
+              "default": [
+                "*"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "list",
+          "spec": {
+            "variableName": "channel",
+            "datasource": {
+              "kind": "logs",
+              "key": "channel"
+            },
+            "values": {
+              "default": [
+                "*"
+              ]
+            }
+          }
+        }
+      ],
+      "spec": {
+        "layoutType": "ordered",
+        "crosshairSyncEnabled": true
+      },
+      "schemaVersion": 7
+    }
+  }

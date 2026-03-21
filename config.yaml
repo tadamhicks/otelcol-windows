@@ -106,7 +106,7 @@ processors:
       - key: env_name
         value: "win"
         action: upsert
-      - key: host.name
+      - key: host
         value: ${env:COMPUTERNAME}
         action: upsert
 
@@ -118,7 +118,7 @@ processors:
       - key: env_name
         value: "win"
         action: upsert
-      - key: host.name
+      - key: host
         value: ${env:COMPUTERNAME}
         action: upsert
 
